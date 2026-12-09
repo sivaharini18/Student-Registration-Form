@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Management</title>
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(120deg,#a18cd1,#fbc2eb);
+    padding: 25px;
+}
+.container {
+    background: white;
+    max-width: 750px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 15px;
+}
+h1 {
+    text-align: center;
+    color: #8054b8;
+}
+input {
+    padding: 12px;
+    margin: 6px;
+    border: 2px solid #d9c5ff;
+    border-radius: 8px;
+}
+button {
+    background: #845ec2;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+button:hover {
+    background: #5b35a0;
+}
+#search {width: 90%;}
+.student {
+    background: #f3eaff;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+}
+.delete {
+    background: #ff6584;
+    float: right;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1> Student Management</h1>
+
+<input id="name" placeholder="Student Name">
+<input id="roll" placeholder="Roll Number">
+<input id="dept" placeholder="Department">
+<button onclick="addStudent()">Add Student</button>
+
+<br><br>
+
+<input id="search" placeholder="Search Student"
+oninput="display()">
+
+<h3>Total Students: <span id="total">0</span></h3>
+
+<div id="list"></div>
+</div>
+
+<script>
+let students = JSON.parse(
+localStorage.getItem("students") || "[]"
+);
+
+function save() {
+localStorage.setItem("students",JSON.stringify(students));
+}
+
+function addStudent() {
+let name=document.getElementById("name").value.trim();
+let roll=document.getElementById("roll").value.trim();
+let dept=document.getElementById("dept").value.trim();
+
+if(!name || !roll || !dept) {
+alert("Fill all details!");
+return;
+}
+
+if(students.some(s=>s.roll===roll)){
+alert("Roll number already exists!");
+return;
+}
+
+students.push({name,roll,dept});
+save();
+display();
+
+document.getElementById("name").value="";
+document.getElementById("roll").value="";
+document.getElementById("dept").value="";
+}
+
+function display() {
+let key=document.getElementById("search").value.toLowerCase();
+let list=document.getElementById("list");
+list.innerHTML="";
+
+students.filter(s=>
+s.name.toLowerCase().includes(key) ||
+s.roll.toLowerCase().includes(key)
+).forEach(s=>{
+let div=document.createElement("div");
+div.className="student";
+
+let info=document.createElement("span");
+info.textContent=s.name+" | "+s.roll+" | "+s.dept;
+
+let btn=document.createElement("button");
+btn.className="delete";
+btn.textContent="Delete";
+btn.onclick=()=>remove(s.roll);
+
+div.append(info,btn);
+list.appendChild(div);
+});
+
+document.getElementById("total").textContent=students.length;
+}
+
+function remove(roll) {
+students=students.filter(s=>s.roll!==roll);
+save();
+display();
+}
+
+display();
+</script>
+</body>
+</html>
